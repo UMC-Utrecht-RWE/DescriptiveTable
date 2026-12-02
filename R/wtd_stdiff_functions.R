@@ -151,8 +151,8 @@ wtd.stddiff.binary <- function(data, gcol, vcol, var,
     temp[, var] <- temp[, var] - 1
     # use weighted mean
     p <- sapply(group_names, function(s) {
-      Hmisc::wtd.mean(temp[temp$group == s, var],
-        weights = temp[temp$group == s, use_weights]
+      Hmisc::wtd.mean(temp[temp[, group] == s, var],
+        weights = temp[temp[, group] == s, use_weights]
       )
     })
 
@@ -212,13 +212,13 @@ wtd.stddiff.numeric <- function(data, gcol, vcol, var,
 
     # use weighted mean and weighted sd
     m <- sapply(group_names, function(s) {
-      Hmisc::wtd.mean(temp[temp$group == s, var],
-        weights = temp[temp$group == s, use_weights]
+      Hmisc::wtd.mean(temp[temp[, group] == s, var],
+        weights = temp[temp[, group] == s, use_weights]
       )
     })
     s <- suppressWarnings(sapply(group_names, function(s) {
-      sqrt(Hmisc::wtd.var(temp[temp$group == s, var],
-        weights = temp[temp$group == s, use_weights]
+      sqrt(Hmisc::wtd.var(temp[temp[, group] == s, var],
+        weights = temp[temp[, group] == s, use_weights]
       ))
     }))
     # edge case can occur where weighted sd is negative
@@ -226,8 +226,8 @@ wtd.stddiff.numeric <- function(data, gcol, vcol, var,
     if (any(is.nan(s))) {
       log_print(paste0("For variable ", var, " negative weighted variance, switching method to ML"))
       s <- sapply(group_names, function(s) {
-        sqrt(Hmisc::wtd.var(temp[temp$group == s, var],
-          weights = temp[temp$group == s, use_weights],
+        sqrt(Hmisc::wtd.var(temp[temp[, group] == s, var],
+          weights = temp[temp[, group] == s, use_weights],
           method = "ML"
         ))
       })
