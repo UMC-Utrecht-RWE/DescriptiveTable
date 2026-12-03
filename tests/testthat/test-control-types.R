@@ -3,10 +3,12 @@
 # Functions tested:
 # R/DescriptivesTable.R
 
+# Run with devtools::test(), or devtools::load_all() before sourcing this file
+
 cohort <- data.table::data.table(
   group = rep(c("CONTROL", "EXPOSED"), each = 10),
   outcome = rep(c(TRUE, FALSE), 10),
-  t0 = as.IDate("2020-01-01") + 0:19,
+  t0 = data.table::as.IDate("2020-01-01") + 0:19,
   t1 = as.POSIXct("2020-01-01") + 0:19
 )
 
