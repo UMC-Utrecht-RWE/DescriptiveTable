@@ -208,11 +208,28 @@ wtd.stddiff.numeric <- function(data, gcol, vcol, use_weights = FALSE,
       gcol
     ] == levels(data[, gcol])[2])])))
     if (use_weights == FALSE) {
-      # omit missing values if relevant
-      temp <- stats::na.omit(data[, c(gcol, vcol[i])])
 
-      m <- sapply(group_names, function(s) {
-        mean(temp[temp[, 1] == s, 2])
+    # omit missing values if relevant
+    temp <- na.omit(data[, c(gcol, vcol[i], wcol)])
+
+    # use weighted mean and weighted sd
+    m <- sapply(group_names, function(s) {
+    mean(temp[temp[, 1] == s, 2])
+  
+    s <- suppressWarnings(sapply(group_names, function(s) {
+      sqrt(Hmisc::wtd.var(temp[temp[, group] == s, var],
+        weights = temp[temp[, group] == s, use_weights]
+      ))
+    }))
+    # edge case can occur where weighted sd is negative
+    # if this happens, try an alternative weighting method
+    if (any(is.nan(s))) {
+      log_print(paste0("For variable ", var, " negative weighted variance, switching method to ML"))
+      s <- sapply(group_names, function(s) {
+        sqrt(Hmisc::wtd.var(temp[temp[, group] == s, var],
+          weights = temp[temp[, group] == s, use_weights],
+          method = "ML"
+        ))
       })
       s <- sapply(group_names, function(s) {
         stats::sd(temp[temp[, 1] == s, 2])
