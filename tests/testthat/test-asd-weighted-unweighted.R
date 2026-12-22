@@ -120,6 +120,89 @@ reference_asd <- function(type, data = cohort_asd) {
   )
 }
 
+# Weighted reference calculations, using frequency-weight conventions:
+# weighted mean = sum(w * x) / sum(w), and
+# weighted variance = sum(w * (x - mean)^2) / (sum(w) - 1).
+reference_wtd_mean <- function(x, w) {
+  sum(w * x) / sum(w)
+}
+
+reference_wtd_var <- function(x, w) {
+  m <- reference_wtd_mean(x, w)
+  sum(w * (x - m)^2) / (sum(w) - 1)
+}
+
+reference_weighted_numeric_asd <- function(data, weight_col = "w") {
+  control <- data[data$group == "CONTROL", ]
+  exposed <- data[data$group == "EXPOSED", ]
+
+  control <- control[!is.na(control$age), ]
+  exposed <- exposed[!is.na(exposed$age), ]
+
+  m_c <- reference_wtd_mean(control$age, control[[weight_col]])
+  m_e <- reference_wtd_mean(exposed$age, exposed[[weight_col]])
+  v_c <- reference_wtd_var(control$age, control[[weight_col]])
+  v_e <- reference_wtd_var(exposed$age, exposed[[weight_col]])
+
+  abs(m_e - m_c) / sqrt((v_e + v_c) / 2)
+}
+
+reference_weighted_binary_asd <- function(data, weight_col = "w") {
+  control <- data[data$group == "CONTROL", ]
+  exposed <- data[data$group == "EXPOSED", ]
+
+  p_c <- reference_wtd_mean(as.numeric(control$sick), control[[weight_col]])
+  p_e <- reference_wtd_mean(as.numeric(exposed$sick), exposed[[weight_col]])
+
+  abs(p_e - p_c) / sqrt((p_e * (1 - p_e) + p_c * (1 - p_c)) / 2)
+}
+
+reference_weighted_category_asd <- function(data, weight_col = "w") {
+  levels_x <- sort(unique(data$severity))
+  weighted_props <- function(group_value) {
+    rows <- data[data$group == group_value, ]
+    totals <- sapply(levels_x, function(lev) {
+      sum(rows[[weight_col]][rows$severity == lev])
+    })
+    totals / sum(totals)
+  }
+
+  control <- weighted_props("CONTROL")
+  exposed <- weighted_props("EXPOSED")
+
+  # Drop the first (reference) level, as in the unweighted reference.
+  control <- control[-1]
+  exposed <- exposed[-1]
+  k <- length(control)
+  covariance <- matrix(0, nrow = k, ncol = k)
+
+  for (i in seq_len(k)) {
+    for (j in seq_len(k)) {
+      if (i == j) {
+        covariance[i, j] <- 0.5 * (
+          exposed[i] * (1 - exposed[i]) +
+            control[i] * (1 - control[i])
+        )
+      } else {
+        covariance[i, j] <- -0.5 * (
+          exposed[i] * exposed[j] + control[i] * control[j]
+        )
+      }
+    }
+  }
+
+  difference <- exposed - control
+  as.numeric(sqrt(t(difference) %*% solve(covariance) %*% difference))
+}
+
+reference_weighted_asd <- function(type, data = cohort_asd, weight_col = "w") {
+  switch(type,
+    NUM1 = reference_weighted_numeric_asd(data, weight_col),
+    TF = reference_weighted_binary_asd(data, weight_col),
+    CAT = reference_weighted_category_asd(data, weight_col)
+  )
+}
+
 
 test_that("unweighted ASDs do not require a weights column", {
   no_weights <- cohort_asd[, setdiff(names(cohort_asd), "w")]
@@ -161,6 +244,16 @@ test_that("non-uniform weights still change the ASD", {
     unweighted <- extract_asd(call_asd(type, use_weights = FALSE))
 
     expect_false(isTRUE(all.equal(weighted, unweighted)), info = type)
+  }
+})
+
+
+test_that("weighted ASDs match independent weighted reference calculations", {
+  for (type in names(asd_variable)) {
+    actual <- extract_asd(call_asd(type, use_weights = "w"))
+    expected <- reference_weighted_asd(type)
+
+    expect_equal(actual, expected, tolerance = 1e-10, info = type)
   }
 })
 
