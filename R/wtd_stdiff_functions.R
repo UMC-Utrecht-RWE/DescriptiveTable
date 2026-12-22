@@ -154,7 +154,7 @@ wtd.stddiff.binary <- function(data, gcol, vcol, use_weights = FALSE,
       temp <- stats::na.omit(data[, c(gcol, vcol[i], wcol)])
       temp[, 2] <- as.numeric(temp[, 2]) - 1
       # use weighted mean
-      p <- sapply(c("CONTROL", "EXPOSED"), function(s) {
+      p <- sapply(group_names, function(s) {
         Hmisc::wtd.mean(temp[temp[, 1] == s, 2],
           weights = temp[temp[, 1] == s, use_weights]
         )
