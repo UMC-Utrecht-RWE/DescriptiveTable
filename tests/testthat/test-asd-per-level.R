@@ -57,13 +57,13 @@ overall <- asd()
 #   |p_t - p_c| / sqrt((p_t * (1 - p_t) + p_c * (1 - p_c)) / 2)
 #
 #         p_c    p_t   |diff|   pooled SD     ASD
-#    A   0.20   0.50     0.30      0.4528   0.663
-#    B   0.40   0.10     0.30      0.4062   0.739
+#    A   0.20   0.50     0.30      0.4528   0.6625892
+#    B   0.40   0.10     0.30      0.4062   0.7385489
 #    C   0.20   0.20     0.00      0.4000   0.000
 #    D   0.20   0.20     0.00      0.4000   0.000
 #
 # stddiff rounds its output to 3 decimals
-expected <- c(A = 0.663, B = 0.739, C = 0, D = 0)
+expected <- c(A = 0.6625892, B = 0.7385489, C = 0, D = 0)
 
 test_that("category rows are added below the overall row, only for CAT", {
   expect_equal(per_level[var == "region", cat], c(NA, "A", "B", "C", "D"))
@@ -71,7 +71,11 @@ test_that("category rows are added below the overall row, only for CAT", {
 })
 
 test_that("each category ASD compares its proportion across the groups", {
-  expect_equal(as.numeric(per_level[!is.na(cat), asd_1]), unname(expected))
+  expect_equal(
+    as.numeric(per_level[!is.na(cat), asd_1]),
+    unname(expected),
+    tolerance = 1e-6
+  )
 })
 
 
@@ -93,7 +97,6 @@ test_that("use_weights reaches the per-category ASD", {
     indf,
     gcol = which(names(indf) == "group"),
     vcol = which(names(indf) == "region_A"),
-    var = "region_A",
     use_weights = "w"
   )[1, "stddiff"]
 
@@ -109,7 +112,7 @@ test_that("per-category ASDs reach the table, under the header's overall", {
   tab <- descriptives(asd_per_level = TRUE)
 
   expect_equal(tab[label == "Region", asd_1], as.numeric(overall[1, asd_1]))
-  expect_equal(tab[var == "region", asd_1], unname(expected))
+  expect_equal(tab[var == "region", asd_1], unname(expected), tolerance = 1e-6)
 })
 
 test_that("without asd_per_level the category rows carry no ASD", {
@@ -129,5 +132,8 @@ test_that("asd_per_level without calculate_asd is an error", {
 test_that("output_format = 'raw' returns the per-category ASD", {
   tab <- descriptives(output_format = "raw", asd_per_level = TRUE)
 
-  expect_equal(as.numeric(tab[var == "region", asd_1]), as.numeric(per_level[!is.na(cat), asd_1]))
+  expect_equal(
+    as.numeric(tab[var == "region", asd_1]),
+    as.numeric(per_level[!is.na(cat), asd_1])
+  )
 })
