@@ -10,7 +10,11 @@
 #'
 #' @examples
 is_exception <- function(value) {
-  ifelse(value %in% c(0, "NE", "NA", NA, NaN, "", "NR", -66, -77, -88, -99), TRUE, FALSE)
+  ifelse(
+    value %in% c(0, "NE", "NA", NA, NaN, "", "NR", -66, -77, -88, -99),
+    TRUE,
+    FALSE
+  )
 }
 
 
@@ -35,12 +39,14 @@ is_exception <- function(value) {
 #' @export
 #'
 #' @examples
-mask_vector <- function(input_vector,
-                        threshold = 5,
-                        rounding_digits = 2,
-                        output_warnings = TRUE,
-                        percentage = FALSE,
-                        total = NULL) {
+mask_vector <- function(
+  input_vector,
+  threshold = 5,
+  rounding_digits = 2,
+  output_warnings = TRUE,
+  percentage = FALSE,
+  total = NULL
+) {
   ###### 1. IDENTIFY COUNTS AND INGORE EXCEPTIONS #####
   # Flag positive integers (equivalently, non-exceptions values)
   positive_counts_indices <- !sapply(input_vector, is_exception)
@@ -58,13 +64,24 @@ mask_vector <- function(input_vector,
   # Create string to replace masked values below the threshold. String is different depending on whether result is
   # integers or percentages.
   if (percentage) {
-    below_threshold_pcn_lower <- round((1 / total) * 100, digits = rounding_digits)
-    below_threshold_pcn_upper <- round(((threshold - 1) / total) * 100, digits = rounding_digits)
-    below_threshold_sub <- paste0("[", below_threshold_pcn_lower, "-", below_threshold_pcn_upper, "]")
+    below_threshold_pcn_lower <- round(
+      (1 / total) * 100,
+      digits = rounding_digits
+    )
+    below_threshold_pcn_upper <- round(
+      ((threshold - 1) / total) * 100,
+      digits = rounding_digits
+    )
+    below_threshold_sub <- paste0(
+      "[",
+      below_threshold_pcn_lower,
+      "-",
+      below_threshold_pcn_upper,
+      "]"
+    )
   } else {
     below_threshold_sub <- paste0("[1-", threshold - 1, "]")
   }
-
 
   ###### 3. HANDLE INPUTS OF LENGTH 1
 
@@ -77,7 +94,11 @@ mask_vector <- function(input_vector,
   ## In that case, apply proper masking to that count and leave other values as is
   if (length(counts) == 1 & is.null(total)) {
     # Substitute count according to rule
-    input_vector[positive_counts_indices] <- ifelse(counts < threshold, below_threshold_sub, counts)
+    input_vector[positive_counts_indices] <- ifelse(
+      counts < threshold,
+      below_threshold_sub,
+      counts
+    )
     return(input_vector)
   }
 
@@ -124,7 +145,6 @@ mask_vector <- function(input_vector,
     interval_mask_logical <- rep(FALSE, length(counts)) ## All FALSE as placehold
     interval_mask_logical[interval_masked_index] <- TRUE # Vector where the only TRUE corresponds to index of ONE interval masked value
 
-
     ####### COMPUTE INTERVAL ########
 
     ## Formula for interval is in slides
@@ -165,7 +185,9 @@ mask_vector <- function(input_vector,
 
     ## Now, we generate the interval
     theoretical.upper.int <- total - sum(not_masked_values) - n_masked * 1
-    theoretical.lower.int <- total - sum(not_masked_values) - n_masked * (threshold - 1)
+    theoretical.lower.int <- total -
+      sum(not_masked_values) -
+      n_masked * (threshold - 1)
 
     #### IMPORTANT EXCEPTION:
     ## We know the lower bound of the interval needs to be higher than the threshold.
@@ -180,11 +202,29 @@ mask_vector <- function(input_vector,
     ### First, generate string for substitution.
     ## String depends on whether output is percentage or integers
     if (percentage == TRUE) {
-      interval_mask_sub_lower <- round((effective.lower.int / total) * 100, digits = rounding_digits)
-      interval_mask_sub_upper <- round((theoretical.upper.int / total) * 100, digits = rounding_digits)
-      interval_mask_sub <- paste0("[", interval_mask_sub_lower, "-", interval_mask_sub_upper, "]")
+      interval_mask_sub_lower <- round(
+        (effective.lower.int / total) * 100,
+        digits = rounding_digits
+      )
+      interval_mask_sub_upper <- round(
+        (theoretical.upper.int / total) * 100,
+        digits = rounding_digits
+      )
+      interval_mask_sub <- paste0(
+        "[",
+        interval_mask_sub_lower,
+        "-",
+        interval_mask_sub_upper,
+        "]"
+      )
     } else {
-      interval_mask_sub <- paste0("[", effective.lower.int, "-", theoretical.upper.int, "]")
+      interval_mask_sub <- paste0(
+        "[",
+        effective.lower.int,
+        "-",
+        theoretical.upper.int,
+        "]"
+      )
     }
 
     ### Then, substitute value in masked counts
@@ -193,7 +233,11 @@ mask_vector <- function(input_vector,
 
   ###### 4.2. APPLY 'NAIVE' MASKING
   ## Note that interval masking has already been applied
-  masked_counts <- ifelse(counts < threshold, below_threshold_sub, masked_counts)
+  masked_counts <- ifelse(
+    counts < threshold,
+    below_threshold_sub,
+    masked_counts
+  )
 
   ####### 5. SUBSTITUTE MASKED COUNTS IN OUPUT VECTOR
   ## (in this way, exceptions are left as is)
@@ -221,7 +265,11 @@ mask_vector <- function(input_vector,
     ### a) the effective lower int and theoretical.lower.int are not equal OR
     ### b) all the values are naively masked. In this case, if the total is known, not all original value combinations are possible
 
-    if ((exists("theoretical.lower.int") && theoretical.lower.int != effective.lower.int) | all(naively_masked_logical)) {
+    if (
+      (exists("theoretical.lower.int") &&
+        theoretical.lower.int != effective.lower.int) |
+        all(naively_masked_logical)
+    ) {
       ## How to determine which original value combinations are incompatible with
       ## the masked table?
       ## 1. Known quantities: total, sum of not masked values & effective lower bound of the interval.
@@ -239,27 +287,46 @@ mask_vector <- function(input_vector,
 
       # 1. Create a grid of all the combinations of values in the interval [1, threshold-1]
       naive_interval <- 1:(threshold - 1) # interval to mask individual counts enforced externally
-      combinations_grid <- do.call(expand.grid, replicate(n_masked, naive_interval, simplify = FALSE))
+      combinations_grid <- do.call(
+        expand.grid,
+        replicate(n_masked, naive_interval, simplify = FALSE)
+      )
       # 2. Compute what each potential combination of naively masked values add up to
       combinations_grid$sums <- rowSums(combinations_grid)
       # 3. Compute which interval combinations are possible and which are impossible
       if (any(not_naively_masked_logical)) {
-        combinations_grid$possible <- ifelse(combinations_grid$sums > maximum_to_split, "Impossible", "Possible")
+        combinations_grid$possible <- ifelse(
+          combinations_grid$sums > maximum_to_split,
+          "Impossible",
+          "Possible"
+        )
       }
       if (all(naively_masked_logical)) {
-        combinations_grid$possible <- ifelse(combinations_grid$sums == total, "Impossible", "Possible")
+        combinations_grid$possible <- ifelse(
+          combinations_grid$sums == total,
+          "Impossible",
+          "Possible"
+        )
       }
 
       # 4. Compute percentage
-      n_possible <- length(combinations_grid$possible[combinations_grid$possible == "Possible"])
-      n_impossible <- length(combinations_grid$possible[combinations_grid$possible == "Impossible"])
+      n_possible <- length(combinations_grid$possible[
+        combinations_grid$possible == "Possible"
+      ])
+      n_impossible <- length(combinations_grid$possible[
+        combinations_grid$possible == "Impossible"
+      ])
       n <- length(combinations_grid$possible)
 
-      perc_impossible <- paste0(round((n_impossible / n) * 100, digits = rounding_digits), "%")
+      perc_impossible <- paste0(
+        round((n_impossible / n) * 100, digits = rounding_digits),
+        "%"
+      )
 
       warning(paste0(
         "This table may not be safe. Of all possible combinations of naively masked values, ",
-        perc_impossible, " original value combinations can be excluded"
+        perc_impossible,
+        " original value combinations can be excluded"
       ))
       ## @TO-DO:
       ### Decide if consider permutations as one
@@ -268,7 +335,6 @@ mask_vector <- function(input_vector,
       print(combinations_grid)
     }
   }
-
 
   return(output_vector)
 }
@@ -287,18 +353,20 @@ mask_vector <- function(input_vector,
 #' @export
 #'
 #' @examples
-mask_vector_wrapper <- function(tableout, threshold = 5,
-                                output_warnings = FALSE,
-                                rounding_digits = 2,
-                                count.names = c("V1_CONTROL", "V1_EXPOSED"),
-                                pct.names = c("V2_CONTROL", "V2_EXPOSED"),
-                                table_metadata) {
+mask_vector_wrapper <- function(
+  tableout,
+  threshold = 5,
+  output_warnings = FALSE,
+  rounding_digits = 2,
+  count.names = c("V1_CONTROL", "V1_EXPOSED"),
+  pct.names = c("V2_CONTROL", "V2_EXPOSED"),
+  table_metadata
+) {
   tableout <- as.data.frame(tableout)
   table_metada <- as.data.frame(table_metadata)
   # Gen index in metadata table and output table
   table_metadata$index <- 1:nrow(table_metadata)
   tableout$index <- NA
-
 
   # Start searching from the first row of metadata
   metadata_row <- 1
@@ -313,7 +381,8 @@ mask_vector_wrapper <- function(tableout, threshold = 5,
     found <- FALSE
     # Keep searching until we find a match for the current variable
     while (found == FALSE) {
-      if (table_metadata$var[metadata_row] == tableout$var[i]) { # Check if current metadata variable matches current tableout variableå
+      if (table_metadata$var[metadata_row] == tableout$var[i]) {
+        # Check if current metadata variable matches current tableout variableå
         # Match found! Set flag to exit while loop
         found <- TRUE
         # Copy the corresponding index from metadata to tableout
@@ -344,7 +413,6 @@ mask_vector_wrapper <- function(tableout, threshold = 5,
     # For TF or cat with one category, the total is not computed, but taken from row 1
     is_TF <- tableout_reduced$type[1] == "TF"
 
-
     if (is_TF | nrow(tableout_reduced) == 1) {
       total_count1 <- as.numeric(tableout[1, count.names[1]]) # because total is in row 1
       total_count2 <- as.numeric(tableout[1, count.names[2]])
@@ -359,26 +427,30 @@ mask_vector_wrapper <- function(tableout, threshold = 5,
       counts.2 <- as.numeric(tableout_reduced[[count.names[2]]])
 
       # Apply interval mask function
-      masked.counts.1 <- mask_vector(counts.1,
+      masked.counts.1 <- mask_vector(
+        counts.1,
         threshold = threshold,
         rounding_digits = rounding_digits,
         output_warnings = output_warnings,
         total = total_count1
       )
-      masked.counts.2 <- mask_vector(counts.2,
+      masked.counts.2 <- mask_vector(
+        counts.2,
         threshold = threshold,
         rounding_digits = rounding_digits,
         output_warnings = output_warnings,
         total = total_count2
       )
-      masked.pcts.1 <- mask_vector(counts.1,
+      masked.pcts.1 <- mask_vector(
+        counts.1,
         threshold = threshold,
         rounding_digits = rounding_digits,
         output_warnings = output_warnings,
         total = total_count1,
         percentage = TRUE
       )
-      masked.pcts.2 <- mask_vector(counts.2,
+      masked.pcts.2 <- mask_vector(
+        counts.2,
         threshold = threshold,
         output_warnings = output_warnings,
         rounding_digits = rounding_digits,

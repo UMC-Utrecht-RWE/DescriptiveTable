@@ -13,20 +13,76 @@ library(testthat)
 cohort_asd <- data.frame(
   group = rep(c("CONTROL", "EXPOSED"), each = 8),
   w = c(
-    1, 2, 1, 3, 1, 2, 1, 1,
-    3, 1, 2, 1, 2, 1, 3, 1
+    1,
+    2,
+    1,
+    3,
+    1,
+    2,
+    1,
+    1,
+    3,
+    1,
+    2,
+    1,
+    2,
+    1,
+    3,
+    1
   ),
   age = c(
-    10, 20, 30, 40, 50, 60, 70, 80,
-    14.73, 20, 30, 40, 50, 60, 70, 80
+    10,
+    20,
+    30,
+    40,
+    50,
+    60,
+    70,
+    80,
+    14.73,
+    20,
+    30,
+    40,
+    50,
+    60,
+    70,
+    80
   ),
   sick = c(
-    FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, TRUE,
-    FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, TRUE, TRUE
+    FALSE,
+    FALSE,
+    FALSE,
+    FALSE,
+    FALSE,
+    FALSE,
+    FALSE,
+    TRUE,
+    FALSE,
+    FALSE,
+    FALSE,
+    FALSE,
+    FALSE,
+    FALSE,
+    TRUE,
+    TRUE
   ),
   severity = c(
-    "mild", "mild", "mild", "moderate", "moderate", "severe", "severe", "severe",
-    "mild", "mild", "moderate", "moderate", "moderate", "severe", "severe", "severe"
+    "mild",
+    "mild",
+    "mild",
+    "moderate",
+    "moderate",
+    "severe",
+    "severe",
+    "severe",
+    "mild",
+    "mild",
+    "moderate",
+    "moderate",
+    "moderate",
+    "severe",
+    "severe",
+    "severe"
   ),
   stringsAsFactors = FALSE
 )
@@ -40,7 +96,8 @@ asd_variable <- c(
 # use_weights should accept either FALSE (unweighted) or the name of a weights column.
 call_asd <- function(type, data = cohort_asd, use_weights = FALSE) {
   variable <- unname(asd_variable[type])
-  fn <- switch(type,
+  fn <- switch(
+    type,
     NUM1 = wtd.stddiff.numeric,
     TF = wtd.stddiff.binary,
     CAT = wtd.stddiff.category
@@ -96,14 +153,11 @@ reference_category_asd <- function(data) {
   for (i in seq_len(k)) {
     for (j in seq_len(k)) {
       if (i == j) {
-        covariance[i, j] <- 0.5 * (
-          exposed[i] * (1 - exposed[i]) +
-            control[i] * (1 - control[i])
-        )
+        covariance[i, j] <- 0.5 *
+          (exposed[i] * (1 - exposed[i]) + control[i] * (1 - control[i]))
       } else {
-        covariance[i, j] <- -0.5 * (
-          exposed[i] * exposed[j] + control[i] * control[j]
-        )
+        covariance[i, j] <- -0.5 *
+          (exposed[i] * exposed[j] + control[i] * control[j])
       }
     }
   }
@@ -113,7 +167,8 @@ reference_category_asd <- function(data) {
 }
 
 reference_asd <- function(type, data = cohort_asd) {
-  switch(type,
+  switch(
+    type,
     NUM1 = reference_numeric_asd(data),
     TF = reference_binary_asd(data),
     CAT = reference_category_asd(data)
@@ -179,14 +234,11 @@ reference_weighted_category_asd <- function(data, weight_col = "w") {
   for (i in seq_len(k)) {
     for (j in seq_len(k)) {
       if (i == j) {
-        covariance[i, j] <- 0.5 * (
-          exposed[i] * (1 - exposed[i]) +
-            control[i] * (1 - control[i])
-        )
+        covariance[i, j] <- 0.5 *
+          (exposed[i] * (1 - exposed[i]) + control[i] * (1 - control[i]))
       } else {
-        covariance[i, j] <- -0.5 * (
-          exposed[i] * exposed[j] + control[i] * control[j]
-        )
+        covariance[i, j] <- -0.5 *
+          (exposed[i] * exposed[j] + control[i] * control[j])
       }
     }
   }
@@ -196,7 +248,8 @@ reference_weighted_category_asd <- function(data, weight_col = "w") {
 }
 
 reference_weighted_asd <- function(type, data = cohort_asd, weight_col = "w") {
-  switch(type,
+  switch(
+    type,
     NUM1 = reference_weighted_numeric_asd(data, weight_col),
     TF = reference_weighted_binary_asd(data, weight_col),
     CAT = reference_weighted_category_asd(data, weight_col)

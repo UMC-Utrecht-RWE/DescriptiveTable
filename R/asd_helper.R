@@ -12,23 +12,40 @@
 #' @export
 #'
 #' @examples
-asd_helper <- function(indf,y,x,met="num", use_weights = FALSE,
-                       group_names = c("CONTROL","EXPOSED")){
-  
-  if (met=="NUM1" | met=="NUM2") {
-    outdf <- wtd.stddiff.numeric(data = indf, gcol = y, vcol = x,
-                                 use_weights = use_weights,
-                                 group_names = group_names)
+asd_helper <- function(
+  indf,
+  y,
+  x,
+  met = "num",
+  use_weights = FALSE,
+  group_names = c("CONTROL", "EXPOSED")
+) {
+  if (met == "NUM1" | met == "NUM2") {
+    outdf <- wtd.stddiff.numeric(
+      data = indf,
+      gcol = y,
+      vcol = x,
+      use_weights = use_weights,
+      group_names = group_names
+    )
   }
-  if (met=="TF") {
-    outdf <- wtd.stddiff.binary(data = indf, gcol = y, vcol = x,
-                                use_weights = use_weights,
-                                group_names = group_names)
+  if (met == "TF") {
+    outdf <- wtd.stddiff.binary(
+      data = indf,
+      gcol = y,
+      vcol = x,
+      use_weights = use_weights,
+      group_names = group_names
+    )
   }
-  if (met=="CAT") {
-    outdf <- wtd.stddiff.category(data = indf, gcol = y, vcol = x,
-                                  use_weights = use_weights,
-                                  group_names = group_names)
+  if (met == "CAT") {
+    outdf <- wtd.stddiff.category(
+      data = indf,
+      gcol = y,
+      vcol = x,
+      use_weights = use_weights,
+      group_names = group_names
+    )
   }
   return(outdf)
 }

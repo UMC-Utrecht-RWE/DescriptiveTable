@@ -1,4 +1,3 @@
-
 require(stddiff)
 require(data.table)
 require(stringr)
@@ -8,25 +7,29 @@ require(stringr)
 DAP <- "TEST1"
 
 # global parameters (interact with get() in table metadata)
-study_quarters_all <- c("2021 Q1",
-"2021 Q2",
-"2021 Q3",
-"2021 Q4",
-"2022 Q1",
-"2022 Q2",
-"2022 Q3",
-"2022 Q4",
-"2023 Q1")
+study_quarters_all <- c(
+  "2021 Q1",
+  "2021 Q2",
+  "2021 Q3",
+  "2021 Q4",
+  "2022 Q1",
+  "2022 Q2",
+  "2022 Q3",
+  "2022 Q4",
+  "2023 Q1"
+)
 
 # ---------------------------------------------------
 # ------- Load Functions, Preliminaries -------------
 # ---------------------------------------------------
 
-sapply(paste0("functions/",list.files("functions/")), source)
+sapply(paste0("functions/", list.files("functions/")), source)
 
 
 # load helper information on what variables are expected to be missing in the DAP
-ExpectedMissingVars <- data.table::fread("input/example/ExpectedMissingVariables.csv")
+ExpectedMissingVars <- data.table::fread(
+  "input/example/ExpectedMissingVariables.csv"
+)
 ExpectedMissingVars <- ExpectedMissingVars[get(DAP) %in% TRUE, VarName]
 
 # load helper information value-labels of categorical variables
@@ -34,7 +37,7 @@ label_lookup <- readRDS("input/example/label_lookup.rds")
 
 # load specification of the table
 table_metadata <- fread("input/example/BaselineDescriptives_metadata.csv")
-  # "parent" variables and categories determine the denominator used to compute percentages for that variable
+# "parent" variables and categories determine the denominator used to compute percentages for that variable
 
 # read dataset of interest
 popdf <- readRDS("input/example/example_cohort_dataset.rds")
@@ -44,27 +47,31 @@ popdf <- readRDS("input/example/example_cohort_dataset.rds")
 # ------------------------------------------------------------
 
 # create table
-tableout <- DescriptivesTable(popdf = popdf,# data object
-                  table_metadata = table_metadata, # specification of table
-                  groupcol = "group", # name of column in which group membership can be found
-                  output_format = "raw" ,# "processed" or "raw"; raw for debugging only, outputs at earlier step
-                  calculate_asd = TRUE, # option; calculate asd and add to table or not
-                  keep_varinfo = TRUE, # FALSE keeps only the end-labels, TRUE also outputs var names etc.
-                  label_lookup = label_lookup,
-                  control_types = TRUE, # FALSE keeps only the end-labels, TRUE also outputs var names etc.
-                  missing_vars = ExpectedMissingVars,
-                  missing_flag = -99, # flag numeric for missing variable
-                  round_decimals = TRUE,
-                  use_weights = FALSE,
-                  output_asd = FALSE)
+tableout <- DescriptivesTable(
+  popdf = popdf, # data object
+  table_metadata = table_metadata, # specification of table
+  groupcol = "group", # name of column in which group membership can be found
+  output_format = "raw", # "processed" or "raw"; raw for debugging only, outputs at earlier step
+  calculate_asd = TRUE, # option; calculate asd and add to table or not
+  keep_varinfo = TRUE, # FALSE keeps only the end-labels, TRUE also outputs var names etc.
+  label_lookup = label_lookup,
+  control_types = TRUE, # FALSE keeps only the end-labels, TRUE also outputs var names etc.
+  missing_vars = ExpectedMissingVars,
+  missing_flag = -99, # flag numeric for missing variable
+  round_decimals = TRUE,
+  use_weights = FALSE,
+  output_asd = FALSE
+)
 
 # Aplly masking
-tableout_masked <- mask_vector_wrapper(tableout = tableout, threshold = 5,
-                                table_metadata = table_metadata)
+tableout_masked <- mask_vector_wrapper(
+  tableout = tableout,
+  threshold = 5,
+  table_metadata = table_metadata
+)
 
 # Compare both tables
-waldo::compare(tableout,tableout_masked)
-
+waldo::compare(tableout, tableout_masked)
 
 # # for clarity, this is what V1-V3 represent
 #setnames(tableout,c(paste0("V",1:3,"_EXPOSED"), paste0("V",1:3,"_CONTROL")),
@@ -72,16 +79,12 @@ waldo::compare(tableout,tableout_masked)
 #           "N_control","perc_control","aux_control")
 #)
 
-
-# # ---- other functionality/ things to note 
+# # ---- other functionality/ things to note
 # # optional; re-arranging of columns to sensible order
 # tableout[,c("label",paste0("V",1:3,"_EXPOSED"), paste0("V",1:3,"_CONTROL"))]
-
 
 # ----- basic post-processing -----
 
 # optional masking rules implemented in seperate functions
- # round_to; round to decimal places as chr. string, return <0 if resulting numeric zero
+# round_to; round to decimal places as chr. string, return <0 if resulting numeric zero
 # sapply(tableout$perc_control, function(s) round_to(s,2))
-
-
