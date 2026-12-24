@@ -13,7 +13,6 @@ asd_helper(
   x,
   met = "num",
   use_weights = FALSE,
-  var = NULL,
   group_names = c("CONTROL", "EXPOSED")
 )
 ```
@@ -43,11 +42,6 @@ asd_helper(
   option to compute weighted ASDs. If FALSE weights are ignored.
   Otherwise supply the name of the column in the data frame in which
   weights are stored
-
-- var:
-
-  name of the variable; passed to function and used in weighted stddiff.
-  Note: use should be deprecated, change var use to vcol
 
 - group_names:
 

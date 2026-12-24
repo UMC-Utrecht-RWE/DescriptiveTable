@@ -41,8 +41,8 @@
 - [`mask_vector_wrapper()`](https://umc-utrecht-rwe.github.io/DescriptiveTable/reference/mask_vector_wrapper.md)
   : Interval mask a tableout
 - [`wtd.stddiff.binary()`](https://umc-utrecht-rwe.github.io/DescriptiveTable/reference/wtd.stddiff.binary.md)
-  : Weighted ASD for binary variables
+  : Weighted/unweighted ASD for binary variables
 - [`wtd.stddiff.category()`](https://umc-utrecht-rwe.github.io/DescriptiveTable/reference/wtd.stddiff.category.md)
-  : Weighted ASD for categorical variables
+  : Weighted/unweighted ASD for categorical variables
 - [`wtd.stddiff.numeric()`](https://umc-utrecht-rwe.github.io/DescriptiveTable/reference/wtd.stddiff.numeric.md)
-  : Weighted ASD for numeric type variables
+  : Weighted/unweighted ASD for numeric type variables

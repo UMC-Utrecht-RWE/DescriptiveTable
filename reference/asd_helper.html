@@ -9,7 +9,7 @@ ASD computations based on a variable-type specified by an input argument"></head
 
     <a class="navbar-brand me-2" href="../index.html">DescriptiveTable</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,7 +47,6 @@ ASD computations based on a variable-type specified by an input argument</p>
 <span>  <span class="va">x</span>,</span>
 <span>  met <span class="op">=</span> <span class="st">"num"</span>,</span>
 <span>  use_weights <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  var <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  group_names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CONTROL"</span>, <span class="st">"EXPOSED"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -74,10 +73,6 @@ ASD computations based on a variable-type specified by an input argument</p>
 
 <dt id="arg-use-weights">use_weights<a class="anchor" aria-label="anchor" href="#arg-use-weights"></a></dt>
 <dd><p>option to compute weighted ASDs. If FALSE weights are ignored. Otherwise supply the name of the column in the data frame in which weights are stored</p></dd>
-
-
-<dt id="arg-var">var<a class="anchor" aria-label="anchor" href="#arg-var"></a></dt>
-<dd><p>name of the variable; passed to function and used in weighted stddiff. Note: use should be deprecated, change var use to vcol</p></dd>
 
 
 <dt id="arg-group-names">group_names<a class="anchor" aria-label="anchor" href="#arg-group-names"></a></dt>

@@ -1,6 +1,6 @@
-# Weighted ASD for categorical variables
+# Weighted/unweighted ASD for categorical variables
 
-Weighted ASD for categorical variables
+Weighted/unweighted ASD for categorical variables
 
 ## Usage
 
@@ -9,9 +9,7 @@ wtd.stddiff.category(
   data,
   gcol,
   vcol,
-  var,
-  group = "group",
-  use_weights,
+  use_weights = FALSE,
   group_names = c("CONTROL", "EXPOSED")
 )
 ```
@@ -31,19 +29,10 @@ wtd.stddiff.category(
 
   index of the variable column for which the ASD is to be computed
 
-- var:
-
-  name of the variable. Note: should be replaced by vcol internally to
-  remove redundancy
-
-- group:
-
-  levels of the group variable of interest for output display. Defaults
-  to CONTROL and EXPOSED
-
 - use_weights:
 
-  name of the column in data containing the weights
+  FALSE for unweighted ASD, otherwise name of the column in data
+  containing the weights
 
 - group_names:
 
