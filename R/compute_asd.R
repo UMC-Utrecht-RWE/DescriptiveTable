@@ -51,7 +51,6 @@ compute_asd <- function(
                     indexCol,
                     met = metadata$type[i],
                     use_weights = use_weights,
-                    var = var,
                     group_names
                   )[1, 7]
                 )
@@ -69,7 +68,6 @@ compute_asd <- function(
                     indexCol,
                     met = metadata$type[i],
                     use_weights = use_weights,
-                    var = var,
                     group_names
                   )[1, 5]
                 )
@@ -95,7 +93,6 @@ compute_asd <- function(
                         which(colnames(CovariatesInformation) == indicator),
                         met = "TF",
                         use_weights = use_weights,
-                        var = indicator,
                         group_names
                       )[1, 5]
                     )
@@ -118,7 +115,6 @@ compute_asd <- function(
                   indexCol,
                   met = "TF",
                   use_weights = use_weights,
-                  var = var,
                   group_names
                 )[1, 5]
               )

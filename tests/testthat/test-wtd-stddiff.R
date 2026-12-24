@@ -12,8 +12,6 @@ test_that("binary ASD uses custom group names and the named group column", {
     data,
     gcol = 1,
     vcol = 2,
-    var = "response",
-    group = "arm",
     use_weights = "wt",
     group_names = c("usual care", "new treatment")
   )
